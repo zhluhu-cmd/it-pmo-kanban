@@ -12,7 +12,9 @@ Quick JS syntax check: `index.html` has three `<script>` blocks (main app, meeti
 awk '/<script>/{n++;f="/tmp/s"n".js";next} /<\/script>/{f="";next} f{print > f}' index.html && for f in /tmp/s*.js; do node --check "$f"; done
 ```
 
-Deployment: `.github/workflows/pages.yml` publishes `index.html` (site root) and `CCC Class/Todo/todo.html` (as `/todo/`) to GitHub Pages on every push to `main`. Everything else in the repo (`.claude/`, `security/`, the rest of `CCC Class/`) is not deployed.
+Deployment: `.github/workflows/pages.yml` publishes `index.html` (site root), `CCC Class/Todo/todo.html` (as `/todo/`) and the built habit tracker from `CCC Class/my-app` (as `/my-app/`) to GitHub Pages on every push to `main`. Everything else in the repo (`.claude/`, `security/`, the rest of `CCC Class/`) is not deployed.
+
+`CCC Class/my-app` is a separate React + Tailwind + Vite habit tracker with its own npm setup and localStorage persistence; the main page's no-npm / no-persistence constraints below apply only to `index.html`.
 
 ## Hard constraints (from the original brief)
 

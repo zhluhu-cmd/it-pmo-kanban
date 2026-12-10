@@ -23,11 +23,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: CCC Class/my-app/package-lock.json
+      - name: Build habit tracker
+        working-directory: CCC Class/my-app
+        run: |
+          npm ci
+          npm run build
       - name: Stage site files
         run: |
-          mkdir -p _site/todo
+          mkdir -p _site/todo _site/my-app
           cp index.html _site/
           cp "CCC Class/Todo/todo.html" _site/todo/index.html
+          cp -R "CCC Class/my-app/dist/." _site/my-app/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
