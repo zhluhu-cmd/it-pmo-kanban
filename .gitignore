@@ -12,3 +12,6 @@ __pycache__/
 .claude/settings.local.json
 .idea/
 .vscode/
+
+# Security scan reports (local only; repo is public)
+security/

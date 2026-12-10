@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My To-Do</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #5b6370;
+    --border: #e1e4e8;
+    --accent: #2563eb;
+    --todo: #6b7280;
+    --todo-bg: #f1f2f4;
+    --doing: #b45309;
+    --doing-bg: #fef3c7;
+    --done: #15803d;
+    --done-bg: #dcfce7;
+    --danger: #b91c1c;
+    --on-strong: #ffffff;
+    --on-accent: #ffffff;
+    --accent-hover: #1d4ed8;
+    --focus: #93c5fd;
+    --high-border: #fca5a5;
+    --high-bg: #fef2f2;
+    --med: #1d4ed8;
+    --med-border: #bfdbfe;
+    --med-bg: #eff6ff;
+    --star: #d97706;
+    --shadow: rgba(0, 0, 0, 0.2);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #111827;
+    --card: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --border: #374151;
+    --todo: #d1d5db;
+    --todo-bg: #374151;
+    --doing: #fbbf24;
+    --doing-bg: #422006;
+    --done: #4ade80;
+    --done-bg: #14532d;
+    --danger: #f87171;
+    --on-strong: #111827;
+    --on-accent: #ffffff;
+    --focus: #60a5fa;
+    --high-border: #7f1d1d;
+    --high-bg: #2a1215;
+    --med: #93c5fd;
+    --med-border: #1e3a8a;
+    --med-bg: #172554;
+    --star: #fbbf24;
+    --shadow: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+  }
+  h1 { margin: 0 0 4px; font-size: 1.75rem; }
+  .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  #theme-btn { flex-shrink: 0; margin-top: 4px; }
+  .subtitle { margin: 0 0 24px; color: var(--muted); font-size: 0.9rem; }
+
+  #add-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  #new-task {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    background: var(--card);
+    color: var(--text);
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .btn-primary {
+    padding: 10px 16px;
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  #filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  #filters button {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  #filters button[aria-pressed="true"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-strong);
+  }
+  .count { opacity: 0.7; margin-left: 4px; }
+  .filter-sep { align-self: center; width: 1px; height: 1.5em; background: var(--border); }
+  .quick-preview { flex-basis: 100%; margin: 0; font-size: 0.9rem; color: var(--text); }
+
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--todo);
+    border-radius: 8px;
+  }
+  .task:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .task.s-doing { border-left-color: var(--doing); }
+  .task.s-done { border-left-color: var(--done); }
+  .title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    cursor: text;
+  }
+  .task.s-done .title { text-decoration: line-through; color: var(--muted); }
+  .edit-input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 8px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    font: inherit;
+    background: var(--card);
+    color: var(--text);
+  }
+  .status {
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--todo);
+    background: var(--todo-bg);
+  }
+  .status.s-doing { color: var(--doing); background: var(--doing-bg); }
+  .status.s-done { color: var(--done); background: var(--done-bg); }
+  .priority, .repeat {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.85rem;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .priority.p-high { color: var(--danger); border-color: var(--high-border); background: var(--high-bg); font-weight: 600; }
+  .priority.p-medium { color: var(--med); border-color: var(--med-border); background: var(--med-bg); }
+  .priority.p-low { color: var(--muted); }
+  #new-priority { padding: 10px 8px; border-radius: 8px; font-size: 1rem; }
+  .due {
+    padding: 3px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.85rem;
+    background: var(--card);
+    color: var(--text);
+  }
+  #new-due { padding: 9px 8px; border-radius: 8px; font-size: 1rem; }
+  .star { color: var(--star); margin-right: 4px; }
+  .repeat-icon { color: var(--med); margin-right: 4px; }
+  .task.overdue .title { color: var(--danger); font-weight: 700; }
+  .task.overdue .due { color: var(--danger); border-color: var(--high-border); font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+  .search-wrap { flex: 1 1 200px; }
+  #search {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    background: var(--card);
+    color: var(--text);
+  }
+  .btn-secondary {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .btn-secondary:hover { background: var(--todo-bg); }
+  .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .panel-error { border-color: var(--high-border); background: var(--high-bg); }
+  .panel-error p { color: var(--danger); }
+  .panel-title { margin: 0 0 8px; font-size: 1rem; }
+  .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  kbd {
+    font: inherit;
+    font-size: 0.85em;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--todo-bg);
+    color: var(--text);
+  }
+  .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 8px; }
+  .shortcuts dd { margin: 0; }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  #open-title { margin-top: 0; }
+  .task-list { list-style: none; margin: 0; padding: 0; }
+  #done-list .task { opacity: 0.8; }
+  .icon-btn {
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .icon-btn:hover { background: var(--todo-bg); color: var(--text); }
+  .icon-btn.delete:hover { color: var(--danger); }
+
+  .empty {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--muted);
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+  }
+
+  #undo-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px 10px 16px;
+    background: var(--text);
+    color: var(--on-strong);
+    border-radius: 8px;
+    box-shadow: 0 6px 20px var(--shadow);
+    max-width: calc(100% - 32px);
+  }
+  #undo-bar[hidden] { display: none; }
+  #undo-btn {
+    padding: 4px 10px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  @media (max-width: 480px) {
+    .task { flex-wrap: wrap; }
+    .title, .edit-input { flex-basis: 100%; }
+    .search-wrap { flex-basis: 100%; }
+  }
+</style>
+<script>
+  // Apply the theme before the page draws, to avoid a flash of the wrong theme.
+  // A saved choice wins; otherwise follow the system setting.
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("my-todo-theme"); } catch (e) {}
+    var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+</head>
+<body>
+<main>
+  <div class="header">
+    <div>
+      <h1>My To-Do</h1>
+      <p class="subtitle">Saved in this browser on this computer.</p>
+    </div>
+    <button type="button" id="theme-btn" class="btn-secondary"></button>
+  </div>
+
+  <form id="add-form" autocomplete="off">
+    <label for="new-task" class="sr-only">New task</label>
+    <input id="new-task" type="text" placeholder="What do you need to do? e.g. Call vendor fri !high" maxlength="200" aria-describedby="quick-preview">
+    <label for="new-priority" class="sr-only">Priority</label>
+    <select id="new-priority" class="priority p-medium"></select>
+    <label for="new-due" class="sr-only">Target date (optional)</label>
+    <input id="new-due" class="due" type="date" title="Target date (optional)">
+    <button type="submit" class="btn-primary">Add</button>
+    <p id="quick-preview" class="quick-preview" aria-live="polite"></p>
+  </form>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <label for="search" class="sr-only">Search tasks</label>
+      <input id="search" type="search" placeholder="Search tasks" maxlength="200" autocomplete="off">
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" id="export-btn" class="btn-secondary">&#8681; Export to text</button>
+      <button type="button" id="backup-btn" class="btn-secondary" title="Download all tasks as a backup file">Backup</button>
+      <button type="button" id="restore-btn" class="btn-secondary" title="Load tasks from a backup file">Restore…</button>
+      <button type="button" id="help-btn" class="btn-secondary" aria-expanded="false" aria-controls="help-panel">Shortcuts <kbd>?</kbd></button>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <div id="filters" role="group" aria-label="Show"></div>
+  <section id="restore-panel" class="panel" aria-labelledby="restore-title" hidden></section>
+  <section id="help-panel" class="panel" role="dialog" aria-modal="false" aria-labelledby="help-title" hidden>
+    <h2 id="help-title" class="panel-title" tabindex="-1">Keyboard shortcuts</h2>
+    <dl class="shortcuts">
+      <dt><kbd>N</kbd></dt><dd>New task</dd>
+      <dt><kbd>/</kbd></dt><dd>Search</dd>
+      <dt><kbd>J</kbd> / <kbd>K</kbd></dt><dd>Next / previous task</dd>
+      <dt><kbd>X</kbd></dt><dd>Mark done / not done</dd>
+      <dt><kbd>E</kbd></dt><dd>Edit task</dd>
+      <dt><kbd>Delete</kbd></dt><dd>Delete task (can undo)</dd>
+      <dt><kbd>?</kbd></dt><dd>Show / hide this help</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close help, cancel edit, clear search</dd>
+    </dl>
+    <p>Shortcuts are off while typing in a box.</p>
+    <button type="button" id="help-close" class="btn-secondary">Close</button>
+  </section>
+
+  <div id="board">
+    <section id="open-section" aria-labelledby="open-title">
+      <h2 class="section-title" id="open-title">Open</h2>
+      <ul class="task-list" id="open-list"></ul>
+    </section>
+    <section id="done-section" aria-labelledby="done-title">
+      <h2 class="section-title" id="done-title">Completed</h2>
+      <ul class="task-list" id="done-list"></ul>
+    </section>
+  </div>
+</main>
+
+<div id="undo-bar" role="status" hidden>
+  <span id="undo-text"></span>
+  <button type="button" id="undo-btn">Undo</button>
+</div>
+
+<script>
+  // ---------- PURE FUNCTIONS (no DOM) BEGIN ----------
+  const STATUSES = [
+    { id: "todo", label: "To Do" },
+    { id: "doing", label: "In Progress" },
+    { id: "done", label: "Done" }
+  ];
+  const PRIORITIES = [
+    { id: "high", label: "High" },
+    { id: "medium", label: "Medium" },
+    { id: "low", label: "Low" }
+  ];
+  const REPEATS = [
+    { id: "", label: "No repeat" }, { id: "daily", label: "Daily" },
+    { id: "weekdays", label: "Weekdays" }, { id: "weekly", label: "Weekly" },
+    { id: "monthly", label: "Monthly" }
+  ];
+  const STATUS_IDS = STATUSES.map(s => s.id);
+  const PRIORITY_IDS = PRIORITIES.map(p => p.id);
+  const REPEAT_IDS = REPEATS.map(r => r.id);
+  const DEFAULT_PRIORITY = "medium";
+  const BACKUP_APP = "my-todo";
+  const BACKUP_VERSION = 1;
+  const MAX_TITLE = 200;
+  const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // Date strings are "YYYY-MM-DD". All maths is done in UTC so timezones and DST can't shift a day.
+  // utcMs(y, m, d): m is 1-based; out-of-range days/months roll over like Date.UTC.
+  function utcMs(y, m, d) {
+    const date = new Date(Date.UTC(2000, 0, 1));
+    date.setUTCFullYear(y, m - 1, d); // setUTCFullYear keeps years 0-99 literal (Date.UTC maps them to 19xx)
+    return date.getTime();
+  }
+
+  function msToDateStr(ms) {
+    const d = new Date(ms);
+    return String(d.getUTCFullYear()).padStart(4, "0") + "-" +
+      String(d.getUTCMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getUTCDate()).padStart(2, "0");
+  }
+
+  function dateParts(dateStr) {
+    return [Number(dateStr.slice(0, 4)), Number(dateStr.slice(5, 7)), Number(dateStr.slice(8, 10))];
+  }
+
+  // Target dates are stored as "YYYY-MM-DD" (the date input's value format), or "" for none.
+  // Years before 1900 are rejected (the date input can't show year 0000, and they are never meant).
+  function validDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+    const [y, m, d] = dateParts(value);
+    if (y < 1900) return "";
+    return msToDateStr(utcMs(y, m, d)) === value ? value : "";
+  }
+
+  // Whole days from a to b (negative if b is before a).
+  function daysBetween(a, b) {
+    const [ay, am, ad] = dateParts(a);
+    const [by, bm, bd] = dateParts(b);
+    return Math.round((utcMs(by, bm, bd) - utcMs(ay, am, ad)) / 86400000);
+  }
+
+  function addDays(dateStr, n) {
+    const [y, m, d] = dateParts(dateStr);
+    return msToDateStr(utcMs(y, m, d + n));
+  }
+
+  function daysInMonth(y, m) {
+    return new Date(utcMs(y, m + 1, 0)).getUTCDate();
+  }
+
+  // The day is clamped to the end of the target month (31 Jan + 1 month = 28/29 Feb).
+  function addMonths(dateStr, n) {
+    const [y, m, d] = dateParts(dateStr);
+    const total = y * 12 + (m - 1) + n;
+    const ny = Math.floor(total / 12);
+    const nm = total - ny * 12 + 1;
+    return msToDateStr(utcMs(ny, nm, Math.min(d, daysInMonth(ny, nm))));
+  }
+
+  function dayOfWeek(dateStr) {
+    const [y, m, d] = dateParts(dateStr);
+    return new Date(utcMs(y, m, d)).getUTCDay();
+  }
+
+  // "Fri 11 Dec"; the year is added when it differs from today's year: "Fri 1 Jan 2027".
+  function formatDue(dateStr, today = todayStr()) {
+    if (!validDate(dateStr)) return "";
+    const [y, m, d] = dateParts(dateStr);
+    const text = DAY_NAMES[dayOfWeek(dateStr)] + " " + d + " " + MONTH_NAMES[m - 1];
+    return String(today).slice(0, 4) === dateStr.slice(0, 4) ? text : text + " " + y;
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  // Overdue = not completed and the target date has been reached (today or earlier).
+  function isOverdue(t, today = todayStr()) {
+    return t.status !== "done" && t.due !== "" && t.due <= today;
+  }
+
+  function newId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function optionsHtml(list, selected) {
+    return list.map(o =>
+      `<option value="${o.id}"${o.id === selected ? " selected" : ""}>${o.label}</option>`
+    ).join("");
+  }
+
+  // Sort by priority (High first); stable, so newest-first order is kept within a priority.
+  function byPriority(a, b) {
+    return PRIORITY_IDS.indexOf(a.priority) - PRIORITY_IDS.indexOf(b.priority);
+  }
+
+  function shortTitle(title) {
+    return title.length > 40 ? title.slice(0, 40) + "…" : title;
+  }
+
+  function plural(n, one, many) {
+    return n + " " + (n === 1 ? one : many);
+  }
+
+  function labelOf(list, id) {
+    return (list.find(o => o.id === id) || {}).label || id;
+  }
+
+  // Cleans untrusted task data (saved data or a backup file) into the exact task shape.
+  function normalizeTasks(data) {
+    if (!Array.isArray(data)) return { tasks: [], skipped: 0 };
+    const tasks = [];
+    const seen = new Set();
+    let skipped = 0;
+    data.forEach(t => {
+      if (!t || typeof t !== "object" || typeof t.id !== "string" || t.id === "" ||
+          typeof t.title !== "string" || t.title.trim() === "" || seen.has(t.id)) {
+        skipped++;
+        return;
+      }
+      seen.add(t.id);
+      const status = STATUS_IDS.includes(t.status) ? t.status : "todo";
+      tasks.push({
+        id: t.id,
+        title: t.title.trim().slice(0, MAX_TITLE),
+        status,
+        priority: PRIORITY_IDS.includes(t.priority) ? t.priority : DEFAULT_PRIORITY,
+        due: validDate(t.due),
+        repeat: status !== "done" && REPEAT_IDS.includes(t.repeat) ? t.repeat : ""
+      });
+    });
+    return { tasks, skipped };
+  }
+
+  // ----- Backup and restore -----
+  function buildBackup(tasks, exportedAtIso) {
+    return {
+      app: BACKUP_APP,
+      version: BACKUP_VERSION,
+      exportedAt: exportedAtIso,
+      tasks: tasks.map(t => ({
+        id: t.id, title: t.title, status: t.status, priority: t.priority, due: t.due, repeat: t.repeat
+      }))
+    };
+  }
+
+  function parseBackup(text) {
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      return { ok: false, error: "This file isn't valid JSON." };
+    }
+    let raw;
+    let exportedAt = "";
+    if (Array.isArray(data)) {
+      raw = data;
+    } else if (data && typeof data === "object" && data.app === BACKUP_APP && Array.isArray(data.tasks)) {
+      if (typeof data.version !== "number" || data.version > BACKUP_VERSION) {
+        return { ok: false, error: "This backup was made by a newer version of the app." };
+      }
+      raw = data.tasks;
+      exportedAt = typeof data.exportedAt === "string" ? validDate(data.exportedAt.slice(0, 10)) : "";
+    } else {
+      return { ok: false, error: "This doesn't look like a My To-Do backup file." };
+    }
+    const { tasks, skipped } = normalizeTasks(raw);
+    return { ok: true, tasks, skipped, exportedAt };
+  }
+
+  // Merge by id, file wins: new ids go to the front (file order), known ids are replaced in place,
+  // local-only tasks stay where they are.
+  function mergeTasks(local, incoming) {
+    const byId = new Map(incoming.map(t => [t.id, t]));
+    const localIds = new Set(local.map(t => t.id));
+    const same = (a, b) => ["title", "status", "priority", "due", "repeat"].every(k => a[k] === b[k]);
+    let updated = 0, unchanged = 0, kept = 0;
+    const added = incoming.filter(t => !localIds.has(t.id)).map(t => ({ ...t }));
+    const rest = local.map(t => {
+      const inc = byId.get(t.id);
+      if (!inc) { kept++; return t; }
+      if (same(t, inc)) unchanged++; else updated++;
+      return { ...inc };
+    });
+    return { tasks: added.concat(rest), added: added.length, updated, unchanged, kept };
+  }
+
+  // ----- Repeating tasks -----
+  function weekdayStep(dateStr) {
+    let d = addDays(dateStr, 1);
+    while (dayOfWeek(d) === 0 || dayOfWeek(d) === 6) d = addDays(d, 1);
+    return d;
+  }
+
+  // The k-th occurrence after dateStr. Monthly is always computed from the original date.
+  function stepDate(dateStr, repeat, k) {
+    if (repeat === "daily") return addDays(dateStr, k);
+    if (repeat === "weekly") return addDays(dateStr, 7 * k);
+    if (repeat === "monthly") return addMonths(dateStr, k);
+    if (repeat === "weekdays") {
+      let d = dateStr;
+      for (let i = 0; i < k; i++) d = weekdayStep(d);
+      return d;
+    }
+    return dateStr;
+  }
+
+  // First occurrence strictly after today, so the next task is never already overdue.
+  // Same result as the first stepDate(base, repeat, k) > today for k = 1, 2, ..., but it jumps
+  // close to today first, so a very old date doesn't step through decades one by one.
+  function nextDueDate(due, repeat, today) {
+    if (!repeat || !REPEAT_IDS.includes(repeat)) return "";
+    const base = validDate(due) || today;
+    const gap = Math.max(0, daysBetween(base, today)); // days from base to today (0 if base is later)
+    if (repeat === "daily") return addDays(base, gap + 1);
+    if (repeat === "weekly") return addDays(base, 7 * (Math.floor(gap / 7) + 1));
+    if (repeat === "weekdays") {
+      // Weekday steps from base reach every Mon-Fri after base, so starting from a later date with the
+      // same weekday that is still <= today gives the same next date. Whole weeks keep the alignment.
+      let d = weekdayStep(addDays(base, 7 * Math.floor(gap / 7)));
+      while (d <= today) d = weekdayStep(d);
+      return d;
+    }
+    // Monthly: step k = (months from base to today) - 1 is still in an earlier month, so <= today.
+    const [by, bm] = dateParts(base);
+    const [ty, tm] = dateParts(today);
+    for (let k = Math.max(1, (ty - by) * 12 + (tm - bm) - 1); ; k++) {
+      const d = stepDate(base, repeat, k);
+      if (d > today) return d;
+    }
+  }
+
+  function firstDue(repeat, today) {
+    if (!repeat) return "";
+    if (repeat !== "weekdays") return today;
+    const dow = dayOfWeek(today);
+    return dow === 0 ? addDays(today, 1) : dow === 6 ? addDays(today, 2) : today;
+  }
+
+  function spawnNext(task, today, id) {
+    return {
+      id,
+      title: task.title,
+      status: "todo",
+      priority: task.priority,
+      due: nextDueDate(task.due, task.repeat, today),
+      repeat: task.repeat
+    };
+  }
+
+  // ----- Quick add (natural-language parsing of the new-task text) -----
+  const QA_PRIORITY = new Map([
+    ["high", "high"], ["h", "high"], ["medium", "medium"], ["med", "medium"], ["m", "medium"], ["low", "low"], ["l", "low"]
+  ]);
+  const QA_WEEKDAYS = new Map([
+    ["sun", 0], ["sunday", 0], ["mon", 1], ["monday", 1], ["tue", 2], ["tues", 2], ["tuesday", 2],
+    ["wed", 3], ["wednesday", 3], ["thu", 4], ["thur", 4], ["thurs", 4], ["thursday", 4],
+    ["fri", 5], ["friday", 5], ["sat", 6], ["saturday", 6]
+  ]);
+  const QA_MONTHS = new Map([
+    ["jan", 1], ["january", 1], ["feb", 2], ["february", 2], ["mar", 3], ["march", 3],
+    ["apr", 4], ["april", 4], ["may", 5], ["jun", 6], ["june", 6], ["jul", 7], ["july", 7],
+    ["aug", 8], ["august", 8], ["sep", 9], ["sept", 9], ["september", 9], ["oct", 10], ["october", 10],
+    ["nov", 11], ["november", 11], ["dec", 12], ["december", 12]
+  ]);
+  const QA_REPEAT_WORDS = new Map([["daily", "daily"], ["weekly", "weekly"], ["monthly", "monthly"], ["weekdays", "weekdays"]]);
+  const QA_EVERY = new Map([["day", "daily"], ["week", "weekly"], ["month", "monthly"], ["weekday", "weekdays"]]);
+  const QA_CONNECTORS = new Set(["on", "by", "due"]);
+  const REPEAT_PHRASES = { daily: "repeats daily", weekdays: "repeats on weekdays", weekly: "repeats weekly", monthly: "repeats monthly" };
+
+  function ymd(y, m, d) {
+    return String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
+
+  // Next occurrence of weekday wd (0=Sun) strictly after today: 1-7 days ahead.
+  function nextWeekday(today, wd) {
+    return addDays(today, ((wd - dayOfWeek(today) + 7) % 7) || 7);
+  }
+
+  // Day/month without a year: this year if real and not in the past, otherwise next year; "" if not real.
+  function resolveDayMonth(d, m, today) {
+    const y = Number(today.slice(0, 4));
+    const thisYear = validDate(ymd(y, m, d));
+    if (thisYear && thisYear >= today) return thisYear;
+    return validDate(ymd(y + 1, m, d));
+  }
+
+  // ws: 1 or 2 lower-cased words. Returns { due, repeat } ("" = not set) or null if not a token.
+  function quickToken(ws, today) {
+    let m;
+    if (ws.length === 1) {
+      const w = ws[0];
+      if (w === "today") return { due: today, repeat: "" };
+      if (w === "tomorrow" || w === "tmr" || w === "tmrw") return { due: addDays(today, 1), repeat: "" };
+      if (QA_WEEKDAYS.has(w)) return { due: nextWeekday(today, QA_WEEKDAYS.get(w)), repeat: "" };
+      if (QA_REPEAT_WORDS.has(w)) return { due: "", repeat: QA_REPEAT_WORDS.get(w) };
+      if ((m = /^(\d{1,2})\/(\d{1,2})$/.exec(w))) {
+        const due = resolveDayMonth(Number(m[1]), Number(m[2]), today);
+        return due ? { due, repeat: "" } : null;
+      }
+      if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(w))) {
+        const due = validDate(ymd(m[3], m[2], m[1]));
+        return due ? { due, repeat: "" } : null;
+      }
+      return null;
+    }
+    const [a, b] = ws;
+    if (a === "next") {
+      if (b === "week") return { due: nextWeekday(today, 1), repeat: "" };
+      if (QA_WEEKDAYS.has(b)) return { due: nextWeekday(today, QA_WEEKDAYS.get(b)), repeat: "" };
+      return null;
+    }
+    if (a === "every") {
+      if (QA_EVERY.has(b)) return { due: "", repeat: QA_EVERY.get(b) };
+      if (QA_WEEKDAYS.has(b)) return { due: nextWeekday(today, QA_WEEKDAYS.get(b)), repeat: "weekly" };
+      return null;
+    }
+    const dayRe = /^(\d{1,2})(st|nd|rd|th)?$/;
+    let day = null, month = null;
+    if ((m = dayRe.exec(a)) && QA_MONTHS.has(b)) { day = Number(m[1]); month = QA_MONTHS.get(b); }
+    else if (QA_MONTHS.has(a) && (m = dayRe.exec(b))) { day = Number(m[1]); month = QA_MONTHS.get(a); }
+    if (day === null) return null;
+    const due = resolveDayMonth(day, month, today);
+    return due ? { due, repeat: "" } : null;
+  }
+
+  // Priority tokens (!high etc.) anywhere; date/repeat tokens only in a trailing run. "" = not specified.
+  function parseQuickAdd(text, today) {
+    const trimmed = String(text == null ? "" : text).trim();
+    const words = trimmed === "" ? [] : trimmed.split(/\s+/);
+    let priority = "";
+    let removed = false;
+    const rest = [];
+    words.forEach(w => {
+      const m = /^!([a-z]+)$/i.exec(w);
+      if (m && QA_PRIORITY.has(m[1].toLowerCase())) {
+        priority = QA_PRIORITY.get(m[1].toLowerCase());
+        removed = true;
+      } else {
+        rest.push(w);
+      }
+    });
+    let due = "";
+    let repeat = "";
+    while (rest.length) {
+      const lc = rest.map(w => w.toLowerCase());
+      let tok = null;
+      let len = 0;
+      if (lc.length >= 2) { tok = quickToken(lc.slice(-2), today); len = 2; }
+      if (!tok) { tok = quickToken(lc.slice(-1), today); len = 1; }
+      if (!tok) break;
+      if ((tok.due && due) || (tok.repeat && repeat)) break; // slot already filled
+      rest.splice(rest.length - len, len);
+      removed = true;
+      if (tok.due) due = tok.due;
+      if (tok.repeat) repeat = tok.repeat;
+      // A plain date token may be preceded by "on", "by" or "due"; consume it once.
+      if (tok.due && !tok.repeat && rest.length && QA_CONNECTORS.has(rest[rest.length - 1].toLowerCase())) rest.pop();
+    }
+    let title = rest.join(" ");
+    if (removed) title = title.replace(/[\s,;:\-–]+$/, "");
+    if (title === "") return { title: words.join(" "), due: "", priority: "", repeat: "" };
+    return { title, due, priority, repeat };
+  }
+
+  function describeQuickAdd(parsed, today) {
+    if (!parsed || (!parsed.due && !parsed.priority && !parsed.repeat)) return "";
+    const parts = ["Will add “" + parsed.title + "”"];
+    // A repeat with no typed date starts on firstDue (the date picker can still override it on submit).
+    const due = parsed.due || (parsed.repeat ? firstDue(parsed.repeat, today) : "");
+    if (due) parts.push("due " + formatDue(due, today));
+    if (parsed.priority) parts.push(labelOf(PRIORITIES, parsed.priority) + " priority");
+    if (parsed.repeat) parts.push(REPEAT_PHRASES[parsed.repeat]);
+    return parts.join(" · ");
+  }
+
+  // ----- Smart views and search -----
+  const VIEWS = [
+    { id: "today", label: "Today" },
+    { id: "upcoming", label: "Upcoming" },
+    { id: "overdue", label: "Overdue" }
+  ];
+  const VIEW_IDS = VIEWS.map(v => v.id);
+  const FILTER_IDS = ["all"].concat(STATUS_IDS, VIEW_IDS);
+
+  // Strictly before today (the Overdue view). isOverdue (red styling, Today view) also includes today.
+  function isPastDue(t, today) {
+    return t.status !== "done" && t.due !== "" && t.due < today;
+  }
+
+  function matchesFilter(t, filter, today) {
+    if (filter === "all") return true;
+    if (STATUS_IDS.includes(filter)) return t.status === filter;
+    if (filter === "today") return isOverdue(t, today);
+    if (filter === "upcoming") return t.status !== "done" && t.due !== "" && t.due > today && t.due <= addDays(today, 7);
+    if (filter === "overdue") return isPastDue(t, today);
+    return false;
+  }
+
+  function matchesQuery(t, query) {
+    const q = String(query == null ? "" : query).trim().toLowerCase();
+    return q === "" || t.title.toLowerCase().includes(q);
+  }
+
+  // Counts per filter, with the search query applied.
+  function filterCounts(tasks, query, today) {
+    const counts = {};
+    FILTER_IDS.forEach(f => {
+      counts[f] = tasks.filter(t => matchesFilter(t, f, today) && matchesQuery(t, query)).length;
+    });
+    return counts;
+  }
+
+  // Earliest due first, no due last, then by priority.
+  function byDueThenPriority(a, b) {
+    if (a.due !== b.due) {
+      if (!a.due) return 1;
+      if (!b.due) return -1;
+      return a.due < b.due ? -1 : 1;
+    }
+    return byPriority(a, b);
+  }
+
+  function pageTitle(n) {
+    return n > 0 ? "(" + n + ") My To-Do" : "My To-Do";
+  }
+
+  // Plain-text empty-state message (escape before putting it in HTML). list: "open" | "done".
+  function emptyMessage(filter, query, taskCount, list) {
+    const q = String(query == null ? "" : query).trim();
+    if (taskCount === 0) return "No tasks yet. Add one above.";
+    if (q !== "") return "No tasks match “" + q + "”.";
+    if (list === "done") return "No completed tasks yet.";
+    if (filter === "all") return "Nothing open. Nice work!";
+    if (filter === "todo" || filter === "doing") return "No tasks with this status.";
+    if (filter === "today") return "Nothing due today or overdue.";
+    if (filter === "upcoming") return "Nothing due in the next 7 days.";
+    if (filter === "overdue") return "Nothing overdue.";
+    return "No completed tasks yet.";
+  }
+
+  function openHeading(filter) {
+    return VIEW_IDS.includes(filter) ? labelOf(VIEWS, filter) : "Open";
+  }
+  // ---------- PURE FUNCTIONS (no DOM) END ----------
+
+  const STORAGE_KEY = "my-todo-tasks";
+
+  const state = {
+    tasks: loadTasks(),
+    filter: "all",
+    query: "",          // search text (Coder B)
+    editingId: null,
+    restore: null       // null | {kind:"confirm", ...} | {kind:"error", message}
+  };
+  let pendingUndo = null; // function or null
+  let undoTimer = null;
+  let helpOpen = false;
+  let helpReturn = null;    // element to refocus when the help panel closes
+  let lastRenderDate = "";  // todayStr() at the last render, for the midnight refresh
+
+  const els = {
+    form: document.getElementById("add-form"),
+    input: document.getElementById("new-task"),
+    newPriority: document.getElementById("new-priority"),
+    newDue: document.getElementById("new-due"),
+    exportBtn: document.getElementById("export-btn"),
+    backupBtn: document.getElementById("backup-btn"),
+    restoreBtn: document.getElementById("restore-btn"),
+    restoreFile: document.getElementById("restore-file"),
+    restorePanel: document.getElementById("restore-panel"),
+    helpBtn: document.getElementById("help-btn"),
+    helpPanel: document.getElementById("help-panel"),
+    helpTitle: document.getElementById("help-title"),
+    helpClose: document.getElementById("help-close"),
+    search: document.getElementById("search"),
+    preview: document.getElementById("quick-preview"),
+    themeBtn: document.getElementById("theme-btn"),
+    filters: document.getElementById("filters"),
+    board: document.getElementById("board"),
+    openSection: document.getElementById("open-section"),
+    openTitle: document.getElementById("open-title"),
+    openList: document.getElementById("open-list"),
+    doneSection: document.getElementById("done-section"),
+    doneList: document.getElementById("done-list"),
+    undoBar: document.getElementById("undo-bar"),
+    undoText: document.getElementById("undo-text"),
+    undoBtn: document.getElementById("undo-btn")
+  };
+
+  // ---------- Storage ----------
+  function loadTasks() {
+    try {
+      return normalizeTasks(JSON.parse(localStorage.getItem(STORAGE_KEY))).tasks;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+    } catch (e) {
+      // Storage unavailable (e.g. private mode); the app still works for this session.
+    }
+  }
+
+  // ---------- Helpers ----------
+  function findTask(id) {
+    return state.tasks.find(t => t.id === id);
+  }
+
+  // ---------- Actions ----------
+  function addTask(title, priority, due, repeat = "") {
+    const today = todayStr();
+    const task = {
+      id: newId(),
+      title: String(title).slice(0, MAX_TITLE),
+      status: "todo",
+      priority: PRIORITY_IDS.includes(priority) ? priority : DEFAULT_PRIORITY,
+      due: validDate(due),
+      repeat: REPEAT_IDS.includes(repeat) ? repeat : ""
+    };
+    state.tasks.unshift(task);
+    saveTasks();
+    // Don't let the new task vanish: if the current view or search would hide it, show everything.
+    if (!matchesFilter(task, state.filter, today) || !matchesQuery(task, state.query)) {
+      state.filter = "all";
+      state.query = "";
+      if (els.search) els.search.value = "";
+    }
+    render();
+  }
+
+  function setDue(id, due) {
+    const task = findTask(id);
+    if (!task) return;
+    task.due = validDate(due);
+    saveTasks();
+    render();
+    focusInTask(id, ".due");
+  }
+
+  function setRepeat(id, repeat) {
+    const task = findTask(id);
+    if (!task || !REPEAT_IDS.includes(repeat) || task.status === "done") return;
+    task.repeat = repeat;
+    // Like quick add: a repeating task needs a date to show in Today/Upcoming. Never change an existing date.
+    if (repeat && !task.due) task.due = firstDue(repeat, todayStr());
+    saveTasks();
+    render();
+    focusInTask(id, ".repeat");
+  }
+
+  // ---------- Export, backup and restore ----------
+  function downloadFile(filename, text, mime) {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportText() {
+    const line = t => {
+      const parts = [
+        (t.status === "done" ? "[x] " : "[ ] ") + (t.priority === "high" ? "★ " : "") + t.title,
+        "Priority: " + labelOf(PRIORITIES, t.priority),
+        "Status: " + labelOf(STATUSES, t.status),
+        "Target: " + (t.due || "none") + (isOverdue(t) ? " (OVERDUE)" : "")
+      ];
+      if (t.repeat) parts.push("Repeat: " + labelOf(REPEATS, t.repeat));
+      return parts.join(" | ");
+    };
+    const open = state.tasks.filter(t => t.status !== "done").sort(byPriority);
+    const done = state.tasks.filter(t => t.status === "done");
+    const today = todayStr();
+    const out = [
+      "My To-Do — exported " + today,
+      "Total: " + state.tasks.length + "  Open: " + open.length + "  Completed: " + done.length,
+      "",
+      "OPEN",
+      ...(open.length ? open.map(line) : ["(none)"]),
+      "",
+      "COMPLETED",
+      ...(done.length ? done.map(line) : ["(none)"]),
+      ""
+    ].join("\r\n");
+
+    downloadFile("todo-" + today + ".txt", "\uFEFF" + out, "text/plain;charset=utf-8");
+  }
+
+  function backupTasks() {
+    downloadFile(
+      "todo-backup-" + todayStr() + ".json",
+      JSON.stringify(buildBackup(state.tasks, new Date().toISOString()), null, 2),
+      "application/json"
+    );
+  }
+
+  function openRestore(restore) {
+    state.restore = restore;
+    render();
+    const title = document.getElementById("restore-title");
+    if (title) title.focus();
+  }
+
+  // exportedAt is a UTC ISO time; show it as a local calendar date ("" if it can't be parsed).
+  function localDateOf(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return validDate(ymd(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+  }
+
+  // The raw exportedAt string from a backup file (parseBackup only keeps its first 10 characters).
+  function rawExportedAt(text) {
+    try {
+      const data = JSON.parse(text);
+      return data && typeof data.exportedAt === "string" ? data.exportedAt : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  let restoreSeq = 0; // a newer file pick makes the result of an older, slower read stale
+
+  function onRestoreFile() {
+    const token = ++restoreSeq;
+    const file = els.restoreFile.files[0];
+    els.restoreFile.value = ""; // so picking the same file again still fires "change"
+    if (!file) return;
+    if (file.size > 5000000) {
+      openRestore({ kind: "error", message: "That file is too large to be a backup (over 5 MB)." });
+      return;
+    }
+    file.text().then(text => {
+      if (token !== restoreSeq) return;
+      const r = parseBackup(text);
+      // Fall back to the file's UTC date (first 10 characters) if the full time can't be parsed.
+      const exportedAt = r.ok && r.exportedAt ? localDateOf(rawExportedAt(text)) || r.exportedAt : "";
+      openRestore(r.ok
+        ? { kind: "confirm", fileName: file.name, tasks: r.tasks, skipped: r.skipped,
+            exportedAt, merge: mergeTasks(state.tasks, r.tasks) }
+        : { kind: "error", message: r.error });
+    }, () => {
+      if (token !== restoreSeq) return;
+      openRestore({ kind: "error", message: "That file couldn't be read." });
+    });
+  }
+
+  function applyRestore(mode) {
+    const r = state.restore;
+    if (!r || r.kind !== "confirm") return;
+    const prev = state.tasks.map(t => ({ ...t }));
+    // Recompute the merge so it reflects any edits made while the panel was open.
+    const merge = mergeTasks(state.tasks, r.tasks);
+    state.tasks = mode === "replace" ? r.tasks : merge.tasks;
+    state.filter = "all";
+    state.query = "";
+    if (els.search) els.search.value = "";
+    state.editingId = null;
+    state.restore = null;
+    saveTasks();
+    render();
+    showUndo(
+      mode === "replace"
+        ? "Restored " + plural(r.tasks.length, "task", "tasks") + "."
+        : "Merged: " + merge.added + " added, " + merge.updated + " updated.",
+      () => { state.tasks = prev; saveTasks(); render(); els.restoreBtn.focus(); }
+    );
+    els.restoreBtn.focus();
+  }
+
+  function cancelRestore() {
+    state.restore = null;
+    render();
+    els.restoreBtn.focus();
+  }
+
+  function setStatus(id, status) {
+    const task = findTask(id);
+    if (!task || !STATUS_IDS.includes(status)) return;
+    if (status === "done" && task.status !== "done" && task.repeat !== "") {
+      const today = todayStr();
+      const prevStatus = task.status;
+      const prevRepeat = task.repeat;
+      const next = spawnNext(task, today, newId());
+      task.status = "done";
+      task.repeat = ""; // the completed copy keeps no repeat, so Done → To Do → Done never spawns twice
+      state.tasks.unshift(next);
+      saveTasks();
+      render();
+      focusInTask(id, ".status");
+      showUndo("Completed “" + shortTitle(task.title) + "”. Next due " + formatDue(next.due, today) + ".", () => {
+        const i = state.tasks.findIndex(t => t.id === next.id);
+        if (i !== -1) state.tasks.splice(i, 1);
+        const t = findTask(id);
+        if (t) { t.status = prevStatus; t.repeat = prevRepeat; }
+        saveTasks();
+        render();
+        focusInTask(id, ".status");
+      });
+      return;
+    }
+    task.status = status;
+    if (status === "done") task.repeat = "";
+    saveTasks();
+    render();
+    focusInTask(id, ".status");
+  }
+
+  function setPriority(id, priority) {
+    const task = findTask(id);
+    if (!task || !PRIORITY_IDS.includes(priority)) return;
+    task.priority = priority;
+    saveTasks();
+    render();
+    focusInTask(id, ".priority");
+  }
+
+  function editTask(id, title) {
+    const task = findTask(id);
+    state.editingId = null;
+    if (task && title) task.title = title;
+    saveTasks();
+    render();
+    focusInTask(id, ".edit");
+  }
+
+  function deleteTask(id) {
+    const index = state.tasks.findIndex(t => t.id === id);
+    if (index === -1) return;
+    const [task] = state.tasks.splice(index, 1);
+    saveTasks();
+    render();
+    showUndo("Deleted “" + shortTitle(task.title) + "”", () => {
+      state.tasks.splice(Math.min(index, state.tasks.length), 0, task);
+      saveTasks();
+      render();
+      focusInTask(task.id, ".status");
+    });
+    els.input.focus();
+  }
+
+  // ---------- Undo bar (one slot shared by delete, repeat completion and restore) ----------
+  function showUndo(message, undoFn) {
+    els.undoText.textContent = message;
+    pendingUndo = undoFn;
+    els.undoBar.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => {
+      pendingUndo = null;
+      // Don't let focus fall to <body> when the bar it is on disappears.
+      if (els.undoBar.contains(document.activeElement)) els.input.focus();
+      hideUndo();
+    }, 6000);
+  }
+
+  function undoLast() {
+    const fn = pendingUndo;
+    pendingUndo = null;
+    hideUndo();
+    if (fn) fn();
+    // The Undo button is now hidden; never leave focus on it or on <body>.
+    if (focusLost() || els.undoBar.contains(document.activeElement)) els.input.focus();
+  }
+
+  function hideUndo() {
+    clearTimeout(undoTimer);
+    els.undoBar.hidden = true;
+  }
+
+  // ---------- Rendering ----------
+  function renderFilters(today) {
+    const counts = filterCounts(state.tasks, state.query, today);
+    const button = o =>
+      `<button type="button" data-filter="${o.id}" aria-pressed="${state.filter === o.id}">` +
+      `${o.label}<span class="count">${counts[o.id]}</span></button>`;
+    els.filters.innerHTML =
+      [{ id: "all", label: "All" }].concat(STATUSES).map(button).join("") +
+      `<span class="filter-sep" aria-hidden="true"></span>` +
+      VIEWS.map(button).join("");
+  }
+
+  function renderTask(t) {
+    const title = escapeHtml(t.title);
+    const titlePart = state.editingId === t.id
+      ? `<input class="edit-input" type="text" value="${title}" maxlength="200" aria-label="Edit task">`
+      : `<span class="title" title="Double-click to edit">` +
+        (t.priority === "high" ? `<span class="star" aria-label="High priority" role="img">&#9733;</span>` : "") +
+        (t.repeat ? `<span class="repeat-icon" role="img" aria-label="Repeats ${labelOf(REPEATS, t.repeat).toLowerCase()}">&#8635;</span>` : "") +
+        `${title}</span>`;
+    const overdue = isOverdue(t);
+    const repeatPart = t.status === "done" ? ""
+      : `<select class="repeat" aria-label="Repeat for ${title}">${optionsHtml(REPEATS, t.repeat)}</select>`;
+    return `<li class="task s-${t.status}${overdue ? " overdue" : ""}" data-id="${escapeHtml(t.id)}" tabindex="-1">
+      ${titlePart}
+      <input class="due" type="date" value="${t.due}" aria-label="Target date for ${title}${overdue ? " (overdue)" : ""}" title="Target date${overdue ? " – overdue" : ""}">
+      ${repeatPart}
+      <select class="priority p-${t.priority}" aria-label="Priority for ${title}">${optionsHtml(PRIORITIES, t.priority)}</select>
+      <select class="status s-${t.status}" aria-label="Status for ${title}">${optionsHtml(STATUSES, t.status)}</select>
+      <button type="button" class="icon-btn edit" data-action="edit" aria-label="Edit ${title}">&#9998;</button>
+      <button type="button" class="icon-btn delete" data-action="delete" aria-label="Delete ${title}">&#10005;</button>
+    </li>`;
+  }
+
+  function renderList(listEl, tasks, emptyMsg) {
+    listEl.innerHTML = tasks.length
+      ? tasks.map(renderTask).join("")
+      : `<li class="empty">${escapeHtml(emptyMsg)}</li>`;
+  }
+
+  let lastRestore = null;    // the restore session the panel's structure was built for
+  let lastRestoreHtml = "";  // the text last written into .restore-body
+
+  // The heading and buttons are built once per restore session; later renders only update the text.
+  // If a render (e.g. a title edit saved on blur) rebuilt the buttons, a click on Merge would be lost.
+  function renderRestore() {
+    const r = state.restore;
+    const panel = els.restorePanel;
+    panel.hidden = !r;
+    panel.className = r && r.kind === "error" ? "panel panel-error" : "panel";
+    if (r !== lastRestore) {
+      lastRestore = r;
+      lastRestoreHtml = "";
+      if (!r) {
+        panel.innerHTML = "";
+      } else if (r.kind === "error") {
+        panel.innerHTML = `<h2 id="restore-title" class="panel-title" tabindex="-1">Couldn't restore</h2>
+          <div class="restore-body"></div>
+          <div class="panel-actions"><button type="button" class="btn-secondary" data-restore="cancel">Dismiss</button></div>`;
+      } else {
+        panel.innerHTML = `<h2 id="restore-title" class="panel-title" tabindex="-1">Restore from backup</h2>
+          <div class="restore-body"></div>
+          <div class="panel-actions">
+            <button type="button" class="btn-primary" data-restore="replace">Replace all</button>
+            <button type="button" class="btn-secondary" data-restore="merge">Merge</button>
+            <button type="button" class="btn-secondary" data-restore="cancel">Cancel</button>
+          </div>`;
+      }
+    }
+    if (!r) return;
+    let html;
+    if (r.kind === "error") {
+      html = `<p role="alert">${escapeHtml(r.message)}</p>`;
+    } else {
+      const n = r.tasks.length;
+      const m = mergeTasks(state.tasks, r.tasks);
+      html = `<p>“${escapeHtml(r.fileName)}” has ${plural(n, "task", "tasks")}${r.exportedAt ? ` (backed up ${escapeHtml(r.exportedAt)})` : ""}.` +
+        `${r.skipped ? ` ${plural(r.skipped, "invalid entry", "invalid entries")} will be skipped.` : ""}</p>` +
+        (n === 0 ? `<p>Replace all will remove all your current tasks.</p>` : "") +
+        `<ul>
+          <li><strong>Replace all:</strong> your ${plural(state.tasks.length, "current task", "current tasks")} ${state.tasks.length === 1 ? "is" : "are"} replaced by the ${n} from the file.</li>
+          <li><strong>Merge:</strong> adds ${m.added} new, updates ${m.updated}, ${m.unchanged} unchanged; your other ${plural(m.kept, "task", "tasks")} ${m.kept === 1 ? "stays" : "stay"}.</li>
+        </ul>`;
+    }
+    // Only rewrite when the text changes.
+    if (html !== lastRestoreHtml) {
+      const body = panel.querySelector(".restore-body");
+      if (body) body.innerHTML = html;
+      lastRestoreHtml = html;
+    }
+  }
+
+  function render() {
+    renderRestore();
+    const today = todayStr();
+    lastRenderDate = today;
+    const f = state.filter;
+    renderFilters(today);
+    const visible = state.tasks.filter(t => matchesFilter(t, f, today) && matchesQuery(t, state.query));
+    const open = visible
+      .filter(t => t.status !== "done")
+      .sort(VIEW_IDS.includes(f) ? byDueThenPriority : byPriority);
+    const done = visible.filter(t => t.status === "done");
+
+    const showOpen = f !== "done";
+    const showDone = f === "done" || (f === "all" && done.length > 0);
+    els.openSection.hidden = !showOpen;
+    els.doneSection.hidden = !showDone;
+    els.openTitle.textContent = openHeading(f);
+
+    // Hidden lists are emptied so the DOM only holds rendered tasks (open first, then done).
+    const n = state.tasks.length;
+    if (showOpen) renderList(els.openList, open, emptyMessage(f, state.query, n, "open"));
+    else els.openList.innerHTML = "";
+    if (showDone) renderList(els.doneList, done, emptyMessage(f, state.query, n, "done"));
+    else els.doneList.innerHTML = "";
+
+    // Red-task count; ignores filter and search.
+    document.title = pageTitle(state.tasks.filter(t => isOverdue(t, today)).length);
+
+    if (state.editingId) {
+      const input = els.board.querySelector(".edit-input");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+  }
+
+  function focusInTask(id, selector) {
+    const el = els.board.querySelector(`[data-id="${CSS.escape(id)}"] ${selector}`);
+    if (el) el.focus();
+  }
+
+  // Rendered task rows in visual order: the open list first, then done (hidden lists are emptied).
+  function visibleTaskEls() {
+    return [...els.board.querySelectorAll(".task")];
+  }
+
+  function focusTask(id) {
+    const li = els.board.querySelector(`.task[data-id="${CSS.escape(id)}"]`);
+    if (li) li.focus();
+    return !!li;
+  }
+
+  // Focus the row now at this index (clamped to the last one), or the new-task box if there are none.
+  function focusTaskAt(index) {
+    const tasks = visibleTaskEls();
+    if (tasks.length) tasks[Math.max(0, Math.min(index, tasks.length - 1))].focus();
+    else els.input.focus();
+  }
+
+  function focusLost() {
+    const a = document.activeElement;
+    return !a || a === document.body || !a.isConnected;
+  }
+
+  // After a re-render: if the focused control was removed (its task left the view), use the row at the old index.
+  function keepFocus(index) {
+    if (focusLost()) focusTaskAt(index);
+  }
+
+  function startEdit(id) {
+    state.editingId = id;
+    render();
+  }
+
+  function finishEdit(input, save) {
+    const li = input.closest(".task");
+    if (!li || state.editingId !== li.dataset.id) return;
+    if (save) {
+      editTask(li.dataset.id, input.value.trim());
+    } else {
+      state.editingId = null;
+      render();
+      focusInTask(li.dataset.id, ".edit");
+    }
+  }
+
+  // ---------- Events ----------
+  els.newPriority.innerHTML = optionsHtml(PRIORITIES, DEFAULT_PRIORITY);
+  els.newPriority.addEventListener("change", () => {
+    els.newPriority.className = "priority p-" + els.newPriority.value;
+  });
+
+  // Typed tokens win; the form controls fill in only what was not typed.
+  els.form.addEventListener("submit", e => {
+    e.preventDefault();
+    const today = todayStr();
+    const p = parseQuickAdd(els.input.value, today);
+    if (!p.title) { els.input.focus(); return; }
+    const priority = p.priority || els.newPriority.value;
+    const due = p.due || els.newDue.value || firstDue(p.repeat, today);
+    addTask(p.title, priority, due, p.repeat);
+    els.input.value = "";
+    els.newDue.value = "";
+    els.preview.textContent = "";
+    els.input.focus();
+  });
+
+  els.input.addEventListener("input", () => {
+    const today = todayStr();
+    const text = describeQuickAdd(parseQuickAdd(els.input.value, today), today);
+    if (els.preview.textContent !== text) els.preview.textContent = text;
+  });
+
+  els.search.addEventListener("input", () => {
+    state.query = els.search.value;
+    render();
+  });
+
+  // Esc in the search box clears it (only when there is something to clear).
+  els.search.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || els.search.value === "") return;
+    e.preventDefault();
+    els.search.value = "";
+    state.query = "";
+    render();
+  });
+
+  els.filters.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-filter]");
+    if (!btn || !FILTER_IDS.includes(btn.dataset.filter)) return;
+    state.filter = btn.dataset.filter;
+    render();
+    els.filters.querySelector(`[data-filter="${state.filter}"]`).focus();
+  });
+
+  els.board.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const id = btn.closest(".task").dataset.id;
+    if (btn.dataset.action === "delete") deleteTask(id);
+    if (btn.dataset.action === "edit") startEdit(id);
+  });
+
+  els.board.addEventListener("dblclick", e => {
+    const title = e.target.closest(".title");
+    if (title) startEdit(title.closest(".task").dataset.id);
+  });
+
+  els.board.addEventListener("change", e => {
+    const li = e.target.closest(".task");
+    if (!li) return;
+    const index = visibleTaskEls().indexOf(li);
+    if (e.target.classList.contains("status")) setStatus(li.dataset.id, e.target.value);
+    if (e.target.classList.contains("priority")) setPriority(li.dataset.id, e.target.value);
+    if (e.target.classList.contains("due")) setDue(li.dataset.id, e.target.value);
+    if (e.target.classList.contains("repeat")) setRepeat(li.dataset.id, e.target.value);
+    keepFocus(index);
+  });
+
+  els.exportBtn.addEventListener("click", exportText);
+  els.backupBtn.addEventListener("click", backupTasks);
+  els.restoreBtn.addEventListener("click", () => els.restoreFile.click());
+  els.restoreFile.addEventListener("change", onRestoreFile);
+  els.restorePanel.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-restore]");
+    if (!btn) return;
+    const action = btn.dataset.restore;
+    if (action === "replace" || action === "merge") applyRestore(action);
+    else cancelRestore();
+  });
+
+  // ---------- Theme ----------
+  const THEME_KEY = "my-todo-theme";
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const next = theme === "dark" ? "light" : "dark";
+    els.themeBtn.innerHTML = theme === "dark" ? "&#9728; Light" : "&#9790; Dark";
+    els.themeBtn.setAttribute("aria-label", "Switch to " + next + " theme");
+    els.themeBtn.title = "Switch to " + next + " theme";
+  }
+
+  function savedTheme() {
+    try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+  }
+
+  els.themeBtn.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    applyTheme(theme);
+  });
+
+  // Follow system changes until the user picks a theme themselves.
+  systemDark.addEventListener("change", e => {
+    if (!savedTheme()) applyTheme(e.matches ? "dark" : "light");
+  });
+
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
+  els.board.addEventListener("keydown", e => {
+    if (!e.target.classList.contains("edit-input")) return;
+    if (e.key !== "Enter" && e.key !== "Escape") return;
+    e.preventDefault();
+    const index = visibleTaskEls().indexOf(e.target.closest(".task"));
+    finishEdit(e.target, e.key === "Enter");
+    keepFocus(index); // a renamed task can drop out of the current search
+  });
+
+  els.board.addEventListener("focusout", e => {
+    if (e.target.classList.contains("edit-input")) finishEdit(e.target, true);
+  });
+
+  els.undoBtn.addEventListener("click", undoLast);
+
+  // ---------- Help panel ----------
+  function openHelp() {
+    helpReturn = document.activeElement;
+    els.helpPanel.hidden = false;
+    helpOpen = true;
+    els.helpBtn.setAttribute("aria-expanded", "true");
+    els.helpTitle.focus();
+  }
+
+  function closeHelp() {
+    els.helpPanel.hidden = true;
+    helpOpen = false;
+    els.helpBtn.setAttribute("aria-expanded", "false");
+    const back = helpReturn && helpReturn !== document.body && helpReturn.isConnected ? helpReturn : els.helpBtn;
+    helpReturn = null;
+    back.focus();
+  }
+
+  function toggleHelp() {
+    if (helpOpen) closeHelp(); else openHelp();
+  }
+
+  els.helpBtn.addEventListener("click", toggleHelp);
+  els.helpClose.addEventListener("click", closeHelp);
+
+  // ---------- Keyboard shortcuts ----------
+  function onShortcut(e) {
+    const t = e.target;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (t && typeof t.matches === "function" &&
+        (t.matches("input, select, textarea, [contenteditable]") || t.isContentEditable)) return;
+    const key = e.key;
+
+    if (key === "Escape") {
+      if (helpOpen) closeHelp();
+      else if (els.restorePanel.contains(document.activeElement)) cancelRestore();
+      return;
+    }
+    if (key === "?") { e.preventDefault(); toggleHelp(); return; }
+    if (helpOpen) return;
+
+    if (key === "n" || key === "N") { e.preventDefault(); els.input.focus(); return; }
+    if (key === "/") { e.preventDefault(); els.search.focus(); return; }
+
+    const tasks = visibleTaskEls();
+    const active = document.activeElement;
+    const li = active && typeof active.closest === "function" ? active.closest(".task") : null;
+    const index = li ? tasks.indexOf(li) : -1;
+
+    if (key === "j" || key === "J" || key === "k" || key === "K") {
+      e.preventDefault();
+      if (!tasks.length) return;
+      const down = key === "j" || key === "J";
+      const next = index === -1 ? (down ? 0 : tasks.length - 1)
+        : Math.max(0, Math.min(tasks.length - 1, index + (down ? 1 : -1)));
+      tasks[next].focus();
+      return;
+    }
+
+    if (index === -1 || e.repeat) return;
+    const id = li.dataset.id;
+    const task = findTask(id);
+    if (!task) return;
+
+    if (key === "x" || key === "X") {
+      e.preventDefault();
+      setStatus(id, task.status === "done" ? "todo" : "done");
+      if (!focusTask(id)) focusTaskAt(index);
+    } else if (key === "e" || key === "E") {
+      e.preventDefault(); // so the "e" isn't typed into the edit box that receives focus
+      startEdit(id);
+    } else if (key === "Delete" || key === "Backspace") {
+      e.preventDefault();
+      deleteTask(id);
+      focusTaskAt(index);
+    }
+  }
+
+  document.addEventListener("keydown", onShortcut);
+
+  // ---------- Midnight refresh ----------
+  // Views, red styling and the title count depend on today's date; re-render if it changed while away.
+  function refreshIfNewDay() {
+    if (todayStr() === lastRenderDate) return;
+    const active = document.activeElement;
+    const inBoard = active && els.board.contains(active);
+    const index = inBoard ? visibleTaskEls().indexOf(active.closest(".task")) : -1;
+    render();
+    if (inBoard) keepFocus(index);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshIfNewDay();
+  });
+  window.addEventListener("focus", refreshIfNewDay);
+
+  render();
+</script>
+</body>
+</html>

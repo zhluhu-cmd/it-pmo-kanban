@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "skills": {
+    "apple-design": {
+      "source": "emilkowalski/skills",
+      "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "sourceType": "github",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "computedHash": "163ba8b42c7d9d5ccb08674266d4727c9ec610b9d876c906b1f29ce5e0d933da"
+    },
+    "cybersecurity-analyst": {
+      "source": "rysweet/amplihack",
+      "commit": "84424457d588fce4e492abfebfd03432ec647a56",
+      "sourceType": "github",
+      "skillPath": "skills/cybersecurity-analyst/SKILL.md",
+      "computedHash": "7bf8b33e8530e7ee1dba2075b1497ec1092aef5261cd57ac82219a21a6dd43c3"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "2de1134dc4d1cfe112934611ae5803ae17a1bd7e",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "computedHash": "605686282fb6812d8e3f4b1a06c9fb8ba7be4d7395090f41f221a9ba5a3dbe6b"
+    },
+    "website-builder": {
+      "source": "flowkit-labs/skills",
+      "commit": "90c852bee7aaf90a914b0ac066264a12690ed8ac",
+      "sourceType": "github",
+      "skillPath": "website-builder/SKILL.md",
+      "computedHash": "118c133fa188ed027c3f50b3b5deca9ed1006be9ed64ed7f7c129ba353a705a4"
+    }
+  }
+}
