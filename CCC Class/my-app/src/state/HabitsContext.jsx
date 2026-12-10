@@ -29,6 +29,9 @@ export function HabitsProvider({ children }) {
           type: ACTIONS.TOGGLE_TODAY,
           payload: { id, now: new Date().toISOString() },
         }),
+      togglePastDay: (id, dayKey) =>
+        dispatch({ type: ACTIONS.TOGGLE_PAST_DAY, payload: { id, dayKey } }),
+      replaceAll: (state) => dispatch({ type: ACTIONS.REPLACE_ALL, payload: { state } }),
     }),
     []
   );

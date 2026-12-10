@@ -18,6 +18,7 @@ function cellTitle(cell) {
   const date = cell.date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
   if (cell.level === -1) return `${date}: before tracking started`;
   if (cell.level === 0) return `${date}: not done`;
+  if (cell.backfilled) return `${date}: done (added later)`;
   return `${date}: done at ${formatTime(cell.time)}`;
 }
 

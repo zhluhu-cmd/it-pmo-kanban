@@ -10,4 +10,4 @@ export const FREQUENCIES = Object.freeze({
 });
 
 export const STORAGE_KEY = 'habit-tracker';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;

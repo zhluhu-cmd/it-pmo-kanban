@@ -1,5 +1,5 @@
 import { FREQUENCIES } from './constants.js';
-import { minutesOfDay } from './dates.js';
+import { minutesOfDay, toDayKey } from './dates.js';
 import { completionOn, countInWeek } from './habits.js';
 
 /*
@@ -27,7 +27,9 @@ const DAY_MIN = 1440;
 
 /** { minutes, consistency, samples } or null if there's not enough data. */
 export function usualTime(habit) {
-  const recent = habit.completions.slice(-MAX_SAMPLES);
+  // Backfilled days only have a placeholder time, so they don't count.
+  const backfilled = new Set(habit.backfilled ?? []);
+  const recent = habit.completions.filter((c) => !backfilled.has(toDayKey(c))).slice(-MAX_SAMPLES);
   if (recent.length < MIN_SAMPLES) return null;
 
   let sin = 0;

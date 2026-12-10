@@ -30,6 +30,7 @@ export function buildHeatmap(habit, now = new Date(), weeks = HEATMAP_WEEKS) {
     if (!firstTime.has(k) || c < firstTime.get(k)) firstTime.set(k, c);
   }
 
+  const backfilled = new Set(habit.backfilled ?? []);
   const todayKey = toDayKey(now);
   const createdKey = toDayKey(habit.createdAt);
   const start = addDays(startOfWeek(now), -(weeks - 1) * 7);
@@ -61,7 +62,7 @@ export function buildHeatmap(habit, now = new Date(), weeks = HEATMAP_WEEKS) {
         }
       } else level = key < createdKey ? -1 : 0;
 
-      col.push({ key, date, level, time: firstTime.get(key) ?? null });
+      col.push({ key, date, level, time: firstTime.get(key) ?? null, backfilled: backfilled.has(key) });
     }
     grid.push(col);
   }

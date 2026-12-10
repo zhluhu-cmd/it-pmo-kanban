@@ -6,6 +6,7 @@ import { atRisk, formatMinutes } from '../lib/atRisk.js';
 import { useHabits } from '../state/HabitsContext.jsx';
 import HabitStats from './HabitStats.jsx';
 import Heatmap from './Heatmap.jsx';
+import RecentDays from './RecentDays.jsx';
 
 function CheckIcon() {
   return (
@@ -131,6 +132,7 @@ export default function HabitRow({ habit, now }) {
       {open && (
         <div id={detailsId} className="space-y-4 border-t border-neutral-800 px-4 py-4">
           <HabitStats habit={habit} stats={stats} />
+          <RecentDays habit={habit} now={now} />
           <Heatmap habit={habit} now={now} stats={stats} />
         </div>
       )}
